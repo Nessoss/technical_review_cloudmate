@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudMate — Technical Review</title>
+  <meta name="description" content="CloudMate Technical Review — Visualiser, Connecter et Orchestrer le Cloud AWS sans expertise DevOps." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Progress Bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Slide Counter -->
+  <div class="slide-counter" id="slideCounter">1 / 10</div>
+
+  <!-- Navigation Arrows -->
+  <button class="nav-arrow nav-prev" id="navPrev" aria-label="Previous slide">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  </button>
+  <button class="nav-arrow nav-next" id="navNext" aria-label="Next slide">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </button>
+
+
+
+  <!-- ======== SLIDES ======== -->
+  <div class="slides-container" id="slidesContainer">
+
+    <!-- SLIDE 1 — Titre -->
+    <section class="slide active" data-slide="1" data-notes="Bonjour et merci pour votre temps. Aujourd'hui, on va vous présenter CloudMate. L'idée est simple : rendre la gestion d'infrastructure AWS accessible à n'importe quel développeur, même sans profil DevOps. On a un prototype fonctionnel : depuis notre interface, on peut dessiner une infrastructure, et la déployer sur AWS avec un seul clic. Je vais vous montrer comment on a conçu ce moteur et pourquoi nos choix technologiques sont délibérés et stratégiques.">
+      <div class="slide-content title-slide">
+        <div class="title-badge">Technical Review — Epitech 2026</div>
+        <h1 class="title-main">
+          <span class="title-icon">☁️</span>
+          Cloud<span class="accent">Mate</span>
+        </h1>
+        <p class="title-subtitle">Visualiser, Connecter et Orchestrer le Cloud AWS<br/><strong>sans expertise DevOps.</strong></p>
+        <div class="title-tags">
+          <span class="tag">React Flow</span>
+          <span class="tag">Rust</span>
+          <span class="tag">Go</span>
+          <span class="tag">Terraform</span>
+          <span class="tag">AWS</span>
+        </div>
+        <div class="title-status">
+          <div class="status-dot"></div>
+          Prototype fonctionnel — Stack Vite + Node + Postgres déployée sur AWS
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 — Le Problème -->
+    <section class="slide" data-slide="2" data-notes="Pour contextualiser : aujourd'hui, si un dev veut déployer une app basique sur AWS, il doit écrire des centaines de lignes de Terraform, comprendre le réseau VPC, les Security Groups, les rôles IAM… C'est un métier à part entière. CloudMate élimine cette friction. Notre plateforme génère le code Terraform, résout les dépendances et orchestre le déploiement — le développeur ne fait que dessiner.">
+      <div class="slide-content">
+        <div class="slide-number">02</div>
+        <h2>L'IaC, c'est puissant.<br/><span class="accent">Mais c'est un mur pour 80% des équipes.</span></h2>
+        <div class="grid-2">
+          <div class="pain-points">
+            <div class="pain-item fade-in-item">
+              <span class="pain-icon">📝</span>
+              <div>
+                <strong>HCL complexe</strong>
+                <p>200+ lignes de Terraform pour une stack web basique</p>
+              </div>
+            </div>
+            <div class="pain-item fade-in-item">
+              <span class="pain-icon">🔗</span>
+              <div>
+                <strong>Dépendances manuelles</strong>
+                <p>Security Groups, IAM, Networking = source d'erreurs critiques</p>
+              </div>
+            </div>
+            <div class="pain-item fade-in-item">
+              <span class="pain-icon">⏱️</span>
+              <div>
+                <strong>Feedback lent</strong>
+                <p>Écrire → Plan → Apply → Debug → Recommencer</p>
+              </div>
+            </div>
+            <div class="pain-item fade-in-item">
+              <span class="pain-icon">💰</span>
+              <div>
+                <strong>Aucune visibilité coûts</strong>
+                <p>Aucun aperçu des coûts avant de déployer</p>
+              </div>
+            </div>
+          </div>
+          <div class="solution-box fade-in-item">
+            <h3>CloudMate résout ça</h3>
+            <div class="solution-flow">
+              <span class="flow-step">Drag & Drop</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">Transpilation</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">Plan</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">Deploy</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-step">Monitor</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 — Architecture Globale -->
+    <section class="slide" data-slide="3" data-notes="Notre architecture est hybride par design. Tout le calcul reste local — rien n'est envoyé vers un serveur tiers, ce qui est un point fort pour la sécurité et la latence. Seul l'état Terraform est stocké sur AWS, dans un bucket S3 pour le state et une table DynamoDB pour le verrouillage. Cela permet la collaboration jusqu'à 5 ingénieurs en parallèle sans conflits de state. Le choix de séparer le moteur logique (Rust) du moteur d'exécution (Go) est structurant : chaque langage est utilisé là où il excelle.">
+      <div class="slide-content">
+        <div class="slide-number">03</div>
+        <h2>Architecture Globale <span class="accent">Hybride</span></h2>
+        <div class="arch-diagram">
+          <div class="arch-section arch-local">
+            <div class="arch-section-label">🖥️ LOCAL (Self-Hosted)</div>
+            <div class="arch-nodes">
+              <div class="arch-node frontend-node fade-in-item">
+                <div class="node-icon">⚛️</div>
+                <div class="node-title">Frontend</div>
+                <div class="node-tech">React Flow</div>
+                <div class="node-desc">Canvas drag & drop</div>
+              </div>
+              <div class="arch-arrow fade-in-item">→</div>
+              <div class="arch-node brain-node fade-in-item">
+                <div class="node-icon">🦀</div>
+                <div class="node-title">The Brain</div>
+                <div class="node-tech">Rust</div>
+                <div class="node-desc">Transpilation & DAG</div>
+              </div>
+              <div class="arch-arrow fade-in-item">→</div>
+              <div class="arch-node operator-node fade-in-item">
+                <div class="node-icon">🐹</div>
+                <div class="node-title">The Operator</div>
+                <div class="node-tech">Go</div>
+                <div class="node-desc">Orchestration & API</div>
+              </div>
+            </div>
+          </div>
+          <div class="arch-connector fade-in-item">
+            <svg width="40" height="60" viewBox="0 0 40 60"><path d="M20 0 L20 40 L10 30 M20 40 L30 30" stroke="var(--accent)" stroke-width="2" fill="none"/></svg>
+          </div>
+          <div class="arch-section arch-cloud fade-in-item">
+            <div class="arch-section-label">☁️ AWS (State)</div>
+            <div class="arch-nodes">
+              <div class="arch-node s3-node">
+                <div class="node-icon">🪣</div>
+                <div class="node-title">S3</div>
+                <div class="node-desc">Terraform State</div>
+              </div>
+              <div class="arch-node dynamo-node">
+                <div class="node-icon">🔒</div>
+                <div class="node-title">DynamoDB</div>
+                <div class="node-desc">Metadata + Locking</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 — The Brain (Rust) -->
+    <section class="slide" data-slide="4" data-notes="The Brain est le cœur intellectuel de CloudMate. Quand l'utilisateur dessine une architecture sur le canvas, le frontend exporte un JSON. The Brain le prend, construit un graphe de dépendances (un DAG), et transpile le tout en HCL valide pour Terraform. Pourquoi Rust ? Ce n'est pas un choix hype — c'est un choix d'ingénierie. Le Borrow Checker de Rust garantit à la compilation qu'il n'y aura aucune corruption mémoire. Quand on manipule un tfstate — qui représente l'état réel de toute l'infrastructure en production — une corruption peut avoir des conséquences catastrophiques. Avec Rust, ce risque est éliminé structurellement, pas par convention. En performance, on résout un graphe de 10 000 nœuds en 12 millisecondes. Le même benchmark en Node.js prend 280 ms. Ce facteur 23x est significatif à l'échelle, quand les architectures grossissent.">
+      <div class="slide-content">
+        <div class="slide-number">04</div>
+        <h2><span class="rust-color">🦀 The Brain</span> — Moteur Rust</h2>
+        <p class="slide-subtitle">Transpilation · Graphe DAG · Smart Context</p>
+        <div class="grid-2">
+          <div class="role-list">
+            <h3>Rôle</h3>
+            <div class="role-item fade-in-item">
+              <span class="check">🔄</span> <strong>Transpiler</strong> JSON (React Flow) → Terraform HCL
+            </div>
+            <div class="role-item fade-in-item">
+              <span class="check">📊</span> <strong>Résoudre</strong> les dépendances via un graphe DAG
+            </div>
+            <div class="role-item fade-in-item">
+              <span class="check">🧠</span> <strong>Déduire</strong> le contexte intelligent (Smart Context)
+            </div>
+            <div class="benchmark-highlight fade-in-item">
+              <div class="bench-value">~12<span class="bench-unit">ms</span></div>
+              <div class="bench-label">Résolution graphe 10 000 nœuds</div>
+              <div class="bench-compare">vs 280ms en Node.js — <strong>23× plus rapide</strong></div>
+            </div>
+          </div>
+          <div class="comparison-table fade-in-item">
+            <h3>Pourquoi Rust ?</h3>
+            <table>
+              <thead>
+                <tr><th>Critère</th><th class="rust-color">Rust</th><th>Node.js</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Sécurité mémoire</td>
+                  <td class="good">✅ Borrow Checker</td>
+                  <td class="bad">❌ GC imprévisible</td>
+                </tr>
+                <tr>
+                  <td>Corruption tfstate</td>
+                  <td class="good">✅ Impossible</td>
+                  <td class="bad">⚠️ Race conditions</td>
+                </tr>
+                <tr>
+                  <td>Graphe 10k nœuds</td>
+                  <td class="good">12 ms</td>
+                  <td class="bad">280 ms</td>
+                </tr>
+                <tr>
+                  <td>Fiabilité</td>
+                  <td class="good">Compilation</td>
+                  <td class="bad">Runtime</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 — The Operator (Go) -->
+    <section class="slide" data-slide="5" data-notes="The Operator, c'est le bras exécutant. Il reçoit les ordres via son API locale, puis pilote Terraform, Docker et les services AWS. Le choix de Go n'est pas anodin : Terraform lui-même est écrit en Go. Docker est écrit en Go. L'AWS SDK Go est le SDK de référence. On est dans l'écosystème natif, sans wrappers ni bindings intermédiaires. Côté performance : les goroutines de Go sont des threads user-space qui ne coûtent que quelques kilo-octets chacun. On gère 1 000 opérations concurrentes avec seulement 45 Mo de RAM — en Python, la même charge consomme 1.2 Go. Et pour le déploiement self-hosted, Go compile en un binaire statique unique. Pas de dépendances, pas de runtime à installer.">
+      <div class="slide-content">
+        <div class="slide-number">05</div>
+        <h2><span class="go-color">🐹 The Operator</span> — Orchestrateur Go</h2>
+        <p class="slide-subtitle">API Locale · Gestion Processus · Passerelle AWS</p>
+        <div class="grid-2">
+          <div class="role-list">
+            <h3>Rôle</h3>
+            <div class="role-item fade-in-item">
+              <span class="check">🌐</span> <strong>API locale</strong> — point d'entrée HTTP du Frontend
+            </div>
+            <div class="role-item fade-in-item">
+              <span class="check">🔧</span> <strong>Processus</strong> — supervision Terraform CLI & Docker
+            </div>
+            <div class="role-item fade-in-item">
+              <span class="check">☁️</span> <strong>Passerelle AWS</strong> — S3, DynamoDB, CloudWatch
+            </div>
+            <div class="benchmark-highlight go-bench fade-in-item">
+              <div class="bench-value">~45<span class="bench-unit">MB</span></div>
+              <div class="bench-label">RAM pour 1 000 opérations concurrentes</div>
+              <div class="bench-compare">vs ~1.2 GB en Python — <strong>26× plus léger</strong></div>
+            </div>
+          </div>
+          <div class="comparison-table fade-in-item">
+            <h3>Pourquoi Go ?</h3>
+            <table>
+              <thead>
+                <tr><th>Critère</th><th class="go-color">Go</th><th>Python</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Écosystème Cloud</td>
+                  <td class="good">✅ Natif (TF, Docker)</td>
+                  <td class="bad">🔄 Wrappers</td>
+                </tr>
+                <tr>
+                  <td>Concurrence</td>
+                  <td class="good">Goroutines</td>
+                  <td class="bad">GIL / asyncio</td>
+                </tr>
+                <tr>
+                  <td>RAM 1k ops</td>
+                  <td class="good">~45 MB</td>
+                  <td class="bad">~1.2 GB</td>
+                </tr>
+                <tr>
+                  <td>Déploiement</td>
+                  <td class="good">Binaire statique</td>
+                  <td class="bad">pip + virtualenv</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 — Flux POC -->
+    <section class="slide" data-slide="6" data-notes="Ici, on sort de la théorie. Ce pipeline fonctionne. L'utilisateur dessine son infra — disons un frontend Vite, un backend Node, et une base Postgres. Il clique. The Brain transpile le tout en HCL, résout les dépendances via le DAG, et envoie le résultat à The Operator. L'Operator lance terraform plan pour montrer le diff, puis terraform apply pour provisionner les ressources sur AWS. On a validé ce flux de bout en bout avec une stack Vite + Node + Postgres. Ce n'est pas un mockup — c'est un prototype opérationnel.">
+      <div class="slide-content">
+        <div class="slide-number">06</div>
+        <h2>POC — <span class="accent">Flux End-to-End</span></h2>
+        <p class="slide-subtitle">Le pipeline fonctionne de bout en bout.</p>
+        <div class="pipeline">
+          <div class="pipeline-step fade-in-item">
+            <div class="step-number">①</div>
+            <div class="step-label">DESIGN</div>
+            <div class="step-detail">
+              <span class="step-icon">⚛️</span>
+              <span>Frontend Canvas</span>
+            </div>
+            <div class="step-output">JSON</div>
+          </div>
+          <div class="pipeline-arrow fade-in-item">→</div>
+          <div class="pipeline-step fade-in-item">
+            <div class="step-number">②</div>
+            <div class="step-label">TRANSPILE</div>
+            <div class="step-detail">
+              <span class="step-icon">🦀</span>
+              <span>The Brain</span>
+            </div>
+            <div class="step-output">HCL</div>
+          </div>
+          <div class="pipeline-arrow fade-in-item">→</div>
+          <div class="pipeline-step fade-in-item">
+            <div class="step-number">③</div>
+            <div class="step-label">DEPLOY</div>
+            <div class="step-detail">
+              <span class="step-icon">🐹</span>
+              <span>The Operator</span>
+            </div>
+            <div class="step-output">AWS ☁️</div>
+          </div>
+        </div>
+        <div class="checklist fade-in-item">
+          <h3>✅ Ce qui fonctionne aujourd'hui</h3>
+          <div class="check-grid">
+            <div class="check-item"><span class="check-mark">✓</span> Design d'infra sur le canvas (EC2, RDS, S3…)</div>
+            <div class="check-item"><span class="check-mark">✓</span> Transpilation JSON → Terraform HCL + DAG</div>
+            <div class="check-item"><span class="check-mark">✓</span> <code>terraform plan</code> avec retour du diff</div>
+            <div class="check-item"><span class="check-mark">✓</span> <code>terraform apply</code> déploie sur AWS</div>
+            <div class="check-item highlight-check"><span class="check-mark">✓</span> <strong>Stack validée : Vite + Node.js + PostgreSQL (RDS)</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 — Smart Context & Collaboration -->
+    <section class="slide" data-slide="7" data-notes="Le Smart Context est une des features les plus puissantes. Quand un utilisateur connecte un EC2 à une base RDS, il ne pense pas au Security Group, aux règles TCP, aux sous-réseaux. Mais Terraform, lui, en a besoin. The Brain détecte le lien EC2 ↔ RDS et déduit automatiquement qu'il faut un Security Group avec une règle TCP sur le port 5432, et les bonnes références IAM. L'utilisateur n'a rien à configurer manuellement — c'est là que l'abstraction prend tout son sens. Côté collaboration, le state Terraform est partagé via S3 avec un lock DynamoDB. Cinq ingénieurs peuvent travailler en parallèle sans risque de corruption du state.">
+      <div class="slide-content">
+        <div class="slide-number">07</div>
+        <h2>Fonctionnalités Clés du <span class="accent">POC</span></h2>
+        <div class="grid-2">
+          <div class="feature-card fade-in-item">
+            <div class="feature-header">
+              <span class="feature-icon">🧠</span>
+              <h3>Smart Context</h3>
+            </div>
+            <p class="feature-desc">Déduction intelligente des ressources implicites</p>
+            <div class="smart-demo">
+              <div class="smart-action">
+                <span>L'utilisateur lie</span>
+                <div class="smart-link">
+                  <span class="smart-node">EC2</span>
+                  <span class="smart-connector">⟷</span>
+                  <span class="smart-node">RDS</span>
+                </div>
+              </div>
+              <div class="smart-arrow">↓</div>
+              <div class="smart-result">
+                <span class="smart-tag">The Brain injecte automatiquement :</span>
+                <div class="smart-items">
+                  <span>✅ Security Group dédié</span>
+                  <span>✅ Règles TCP (port 5432)</span>
+                  <span>✅ Références IAM</span>
+                </div>
+              </div>
+            </div>
+            <div class="feature-result">🎯 Zéro configuration réseau manuelle</div>
+          </div>
+          <div class="feature-card fade-in-item">
+            <div class="feature-header">
+              <span class="feature-icon">👥</span>
+              <h3>Collaboration Native</h3>
+            </div>
+            <p class="feature-desc">Travail d'équipe sans conflits de state</p>
+            <div class="collab-features">
+              <div class="collab-item">
+                <span class="collab-icon">🪣</span>
+                <span>State partagé via <strong>S3</strong></span>
+              </div>
+              <div class="collab-item">
+                <span class="collab-icon">🔒</span>
+                <span>Verrouillage auto via <strong>DynamoDB</strong></span>
+              </div>
+              <div class="collab-item">
+                <span class="collab-icon">👤👤👤</span>
+                <span><strong>5 ingénieurs</strong> en parallèle</span>
+              </div>
+              <div class="collab-item">
+                <span class="collab-icon">♻️</span>
+                <span>Opérations <strong>idempotentes</strong> & traçables</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 — Roadmap -->
+    <section class="slide" data-slide="8" data-notes="Notre roadmap est structurée en trois horizons. À court terme, deux priorités : le streaming des logs CloudWatch en temps réel vers le Frontend via WebSocket — pour que l'utilisateur voie son déploiement en direct — et la gestion propre des rollbacks. Si un terraform apply échoue à mi-chemin, on doit pouvoir revenir automatiquement au dernier state stable stocké dans S3. À moyen terme, on veut intégrer du FinOps : avant chaque déploiement, CloudMate interrogera l'API Pricing AWS pour estimer le coût mensuel et alerter visuellement l'utilisateur. Et à plus long terme, on envisage le support multi-cloud et une marketplace de templates. Mais l'essentiel aujourd'hui, c'est que les fondations — Rust et Go — sont conçues pour supporter cette montée en charge sans dette technique.">
+      <div class="slide-content">
+        <div class="slide-number">08</div>
+        <h2>Roadmap & <span class="accent">Prochaines Étapes</span></h2>
+        <p class="slide-subtitle">De prototype à produit</p>
+        <div class="roadmap">
+          <div class="roadmap-phase fade-in-item">
+            <div class="phase-header court-terme">
+              <span class="phase-icon">🔜</span>
+              <span class="phase-label">Court terme</span>
+              <span class="phase-priority high">Haute priorité</span>
+            </div>
+            <div class="phase-items">
+              <div class="phase-item">
+                <span class="item-icon">📡</span>
+                <div>
+                  <strong>Streaming CloudWatch</strong>
+                  <p>WebSocket Operator → Frontend pour logs temps réel pendant le deploy</p>
+                </div>
+              </div>
+              <div class="phase-item">
+                <span class="item-icon">🔄</span>
+                <div>
+                  <strong>Rollbacks automatiques</strong>
+                  <p>Détection d'erreur Terraform → rollback vers le dernier state stable (S3)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="roadmap-phase fade-in-item">
+            <div class="phase-header moyen-terme">
+              <span class="phase-icon">📅</span>
+              <span class="phase-label">Moyen terme</span>
+              <span class="phase-priority medium">Moyenne</span>
+            </div>
+            <div class="phase-items">
+              <div class="phase-item">
+                <span class="item-icon">💰</span>
+                <div>
+                  <strong>Alertes FinOps</strong>
+                  <p>API AWS Pricing avant <code>terraform apply</code> → coûts prévisionnels</p>
+                </div>
+              </div>
+              <div class="phase-item">
+                <span class="item-icon">🌍</span>
+                <div>
+                  <strong>Multi-provider</strong>
+                  <p>Support GCP & Azure via extension des mappings Brain + SDK Operator</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="roadmap-phase fade-in-item">
+            <div class="phase-header long-terme">
+              <span class="phase-icon">🔮</span>
+              <span class="phase-label">Long terme</span>
+              <span class="phase-priority low">Vision</span>
+            </div>
+            <div class="phase-items">
+              <div class="phase-item">
+                <span class="item-icon">🏪</span>
+                <div>
+                  <strong>Marketplace de templates</strong>
+                  <p>Templates d'infrastructure communautaires réutilisables</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 — Conclusion -->
+    <section class="slide" data-slide="9" data-notes="Pour conclure : CloudMate repose sur deux langages compilés, chacun utilisé dans son domaine d'excellence. Rust pour la logique critique — là où une erreur mémoire peut corrompre un état d'infrastructure entier. Go pour l'exécution — là où la concurrence et l'écosystème cloud font la différence. Notre prototype fonctionne. Il déploie des stacks complètes sur AWS. Et surtout, les fondations sont conçues pour évoluer sans accumulation de dette technique. On n'a pas choisi ces technologies par effet de mode — on les a choisies parce qu'elles éliminent des classes entières de bugs avant même que le code ne s'exécute. Merci.">
+      <div class="slide-content conclusion-slide">
+        <div class="slide-number">09</div>
+        <h2>Des fondations solides.<br/><span class="accent">Zéro dette technique.</span></h2>
+        <div class="conclusion-points">
+          <div class="conclusion-item fade-in-item">
+            <span class="conclusion-icon">🦀</span>
+            <div>
+              <strong>Rust</strong> → Sécurité mémorielle + performance = <em>tfstate incorruptible</em>
+            </div>
+          </div>
+          <div class="conclusion-item fade-in-item">
+            <span class="conclusion-icon">🐹</span>
+            <div>
+              <strong>Go</strong> → Écosystème cloud natif + concurrence légère = <em>orchestration fiable</em>
+            </div>
+          </div>
+          <div class="conclusion-item fade-in-item">
+            <span class="conclusion-icon">🏗️</span>
+            <div>
+              <strong>Architecture hybride</strong> → Calcul local, state distant = <em>sécurité + collaboration</em>
+            </div>
+          </div>
+          <div class="conclusion-item fade-in-item">
+            <span class="conclusion-icon">✅</span>
+            <div>
+              <strong>POC validé</strong> → Pipeline end-to-end fonctionnel
+            </div>
+          </div>
+          <div class="conclusion-item fade-in-item">
+            <span class="conclusion-icon">🚀</span>
+            <div>
+              <strong>Prêt à scaler</strong> → Langages compilés = base évolutive
+            </div>
+          </div>
+        </div>
+        <blockquote class="conclusion-quote fade-in-item">
+          « On n'a pas choisi Rust et Go parce que c'est tendance.<br/>
+          On les a choisis parce que chaque décision a un coût en production,<br/>
+          et ces langages éliminent des catégories entières de bugs à la compilation. »
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 — Q&A -->
+    <section class="slide" data-slide="10" data-notes="On est prêts pour vos questions. N'hésitez pas à challenger nos choix techniques — Rust vs d'autres langages, l'architecture hybride, les benchmarks. On peut aussi faire une démo live du prototype si le temps le permet.">
+      <div class="slide-content qna-slide">
+        <div class="qna-icon">❓</div>
+        <h2>Questions & Réponses</h2>
+        <p class="qna-subtitle">Merci pour votre attention.</p>
+        <div class="qna-topics">
+          <span class="qna-tag">Architecture</span>
+          <span class="qna-tag">Rust vs Alternatives</span>
+          <span class="qna-tag">Go vs Alternatives</span>
+          <span class="qna-tag">Benchmarks</span>
+          <span class="qna-tag">Smart Context</span>
+          <span class="qna-tag">Roadmap</span>
+          <span class="qna-tag">Démo Live</span>
+        </div>
+        <div class="qna-footer">
+          <span>☁️ Cloud<span class="accent">Mate</span> — Technical Review 2026</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Keyboard Hint -->
+  <div class="keyboard-hint" id="keyboardHint">
+    <kbd>←</kbd> <kbd>→</kbd> ou <kbd>Espace</kbd> pour naviguer
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

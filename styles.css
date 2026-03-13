@@ -5,16 +5,16 @@
 
 /* ---------- CSS Custom Properties ---------- */
 :root {
-  --bg: #0a0e17;
-  --bg-card: #111827;
-  --bg-card-hover: #1a2332;
-  --surface: #1e293b;
-  --surface-light: #273549;
-  --text: #e2e8f0;
-  --text-muted: #94a3b8;
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f1f5f9;
+  --surface: #e2e8f0;
+  --surface-light: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #334155;
   --text-dim: #64748b;
-  --accent: #38bdf8;
-  --accent-glow: rgba(56, 189, 248, 0.15);
+  --accent: #298DFC;
+  --accent-glow: rgba(41, 141, 252, 0.15);
   --accent-2: #818cf8;
   --rust-color: #f97316;
   --go-color: #00add8;
@@ -421,6 +421,15 @@ code {
   display: block;
   font-size: 3rem;
   margin-bottom: 8px;
+  animation: float 3s ease-in-out infinite;
+}
+
+.title-svg-logo {
+  display: block;
+  margin: 0 auto 16px auto;
+  max-width: 100%;
+  width: 400px;
+  height: auto;
   animation: float 3s ease-in-out infinite;
 }
 
